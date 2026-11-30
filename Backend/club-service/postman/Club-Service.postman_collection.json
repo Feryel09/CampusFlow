@@ -1,0 +1,283 @@
+{
+  "info": {
+    "name": "CampusFlow - Club Service",
+    "_postman_id": "b41a0e72-5c70-4d5a-9b16-4c0a5c1b0001",
+    "description": "Tests REST de base du Club Service. Adapter userId au User Service.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8086"
+    },
+    {
+      "key": "clubId",
+      "value": "1"
+    },
+    {
+      "key": "membershipId",
+      "value": "1"
+    },
+    {
+      "key": "userId",
+      "value": "1"
+    },
+    {
+      "key": "activityId",
+      "value": "1"
+    },
+    {
+      "key": "participationId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Clubs",
+      "item": [
+        {
+          "name": "Create club",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Club Robotics\",\n  \"description\": \"Club de robotique\",\n  \"presidentId\": {{userId}},\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/clubs"
+          }
+        },
+        {
+          "name": "List clubs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/clubs"
+          }
+        },
+        {
+          "name": "Get club by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/clubs/{{clubId}}"
+          }
+        },
+        {
+          "name": "Update club",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Club Robotics Updated\",\n  \"description\": \"Description modifiee\",\n  \"presidentId\": {{userId}},\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/clubs/{{clubId}}"
+          }
+        },
+        {
+          "name": "Delete club",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/clubs/{{clubId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Memberships",
+      "item": [
+        {
+          "name": "Request membership",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": {{userId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/clubs/{{clubId}}/memberships"
+          }
+        },
+        {
+          "name": "Accept membership",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/memberships/{{membershipId}}/accept"
+          }
+        },
+        {
+          "name": "Reject membership",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/memberships/{{membershipId}}/reject"
+          }
+        },
+        {
+          "name": "Cancel membership",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/memberships/{{membershipId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Activities",
+      "item": [
+        {
+          "name": "Create activity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Atelier Arduino\",\n  \"description\": \"Initiation Arduino\",\n  \"activityDateTime\": \"2026-12-15T14:00:00\",\n  \"location\": \"ESPRIT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/clubs/{{clubId}}/activities"
+          }
+        },
+        {
+          "name": "List activities",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/clubs/{{clubId}}/activities"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "Assign secretary role",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role\": \"SECRETARY\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/memberships/{{membershipId}}/role"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Activity participation",
+      "item": [
+        {
+          "name": "Register student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"studentId\": \"{{userId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/activities/{{activityId}}/participants"
+          }
+        },
+        {
+          "name": "List participants",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/activities/{{activityId}}/participants"
+          }
+        },
+        {
+          "name": "Mark attendance",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"ATTENDED\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/activities/participations/{{participationId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Statistics",
+      "item": [
+        {
+          "name": "Club statistics",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/clubs/{{clubId}}/statistics"
+          }
+        }
+      ]
+    }
+  ]
+}
