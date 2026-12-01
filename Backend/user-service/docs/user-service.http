@@ -1,0 +1,77 @@
+### Requêtes de test (IntelliJ HTTP Client). Appeler directement le service (8081) ou via la Gateway.
+@host = http://localhost:8081
+# Via la Gateway du cours (port 8085) : @host = http://localhost:8085
+
+### 1. Inscription (public)
+POST {{host}}/api/users/register
+Content-Type: application/json
+
+{
+  "email": "rana@campusflow.tn",
+  "password": "Student123",
+  "firstName": "Rana",
+  "lastName": "Ben Atig",
+  "phone": "+21620123456",
+  "studentProfile": { "studentNumber": "21IT0457", "major": "Génie logiciel", "studyLevel": "3ème année" }
+}
+
+### 2. Connexion étudiant (public) -> le token est mémorisé dans {{token}}
+POST {{host}}/api/users/login
+Content-Type: application/json
+
+{ "email": "rana@campusflow.tn", "password": "Student123" }
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+### 3. Connexion administrateur (compte créé au démarrage) -> token dans {{adminToken}}
+POST {{host}}/api/users/login
+Content-Type: application/json
+
+{ "email": "admin@campusflow.tn", "password": "Admin@12345" }
+
+> {% client.global.set("adminToken", response.body.accessToken); %}
+
+### 4. Lire un utilisateur
+GET {{host}}/api/users/2
+Authorization: Bearer {{token}}
+
+### 5. Lire / modifier son profil
+GET {{host}}/api/users/2/profile
+Authorization: Bearer {{token}}
+
+###
+PUT {{host}}/api/users/2/profile
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "firstName": "Rana", "lastName": "Ben Atig", "bio": "Étudiante en génie logiciel" }
+
+### 6. Lister les utilisateurs (admin)
+GET {{host}}/api/users
+Authorization: Bearer {{adminToken}}
+
+### 7. Rôles d'un utilisateur / attribution (admin)
+GET {{host}}/api/users/2/roles
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/api/users/2/roles
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "roleName": "CLUB_PRESIDENT" }
+
+### 8. Suspendre / réactiver un compte (admin)
+PATCH {{host}}/api/users/2/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "SUSPENDED" }
+
+### 9. Rôles et permissions (admin)
+GET {{host}}/api/roles
+Authorization: Bearer {{adminToken}}
+
+###
+GET {{host}}/api/permissions
+Authorization: Bearer {{adminToken}}
