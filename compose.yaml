@@ -1,0 +1,54 @@
+services:
+  database:
+    image: mariadb:10.4
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: campusflow_lostfound
+    ports:
+      - "3306:3306"
+    volumes:
+      - lost-found-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  lost-found-service:
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: integration
+      SERVER_PORT: 8087
+      DB_URL: jdbc:mariadb://database:3306/campusflow_lostfound
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      EUREKA_URL: ${EUREKA_URL:-http://host.docker.internal:8761/eureka/}
+      USER_SERVICE_URL: ${USER_SERVICE_URL:-http://host.docker.internal:8081}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET est obligatoire}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+    ports:
+      - "8087:8087"
+    depends_on:
+      database:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  lost-found-data:

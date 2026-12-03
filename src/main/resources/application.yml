@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: lost-found-service
+  profiles:
+    default: local
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  jpa:
+    open-in-view: false
+
+server:
+  port: ${SERVER_PORT:8087}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  rabbitmq:
+    exchange: ${LOST_FOUND_EXCHANGE:campusflow.events}
+    routing-key: ${LOST_FOUND_ROUTING_KEY:lost-found.events}

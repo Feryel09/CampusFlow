@@ -1,0 +1,206 @@
+{
+  "info": {
+    "name": "CampusFlow - Lost and Found",
+    "description": "Huit endpoints du microservice. En local, utiliser X-User-Id. En integration, definir jwt et baseUrl=http://<hote-gateway>:<port-gateway> pour passer par la Gateway.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8087"
+    },
+    {
+      "key": "itemId",
+      "value": "1"
+    },
+    {
+      "key": "claimId",
+      "value": "1"
+    },
+    {
+      "key": "jwt",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Create FOUND item",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('itemId', pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "1"
+          },
+          {
+            "key": "X-User-Roles",
+            "value": "STUDENT"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titre\": \"Telephone noir\",\n  \"description\": \"Telephone trouve pres des casiers\",\n  \"categorie\": \"Electronique\",\n  \"type\": \"FOUND\",\n  \"lieu\": \"Hall B\"\n}"
+        },
+        "url": "{{baseUrl}}/lost-found/objects"
+      }
+    },
+    {
+      "name": "Create LOST item",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titre\": \"Carte etudiante\",\n  \"description\": \"Carte perdue dans la bibliotheque\",\n  \"categorie\": \"Documents\",\n  \"type\": \"LOST\",\n  \"lieu\": \"Bibliotheque\"\n}"
+        },
+        "url": "{{baseUrl}}/lost-found/objects"
+      }
+    },
+    {
+      "name": "Search items",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/lost-found/objects?type=FOUND&statut=OPEN&page=0&size=20"
+      }
+    },
+    {
+      "name": "Get item",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/lost-found/objects/{{itemId}}"
+      }
+    },
+    {
+      "name": "Update item",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titre\": \"Telephone noir Samsung\",\n  \"description\": \"Description mise a jour\",\n  \"categorie\": \"Electronique\",\n  \"type\": \"FOUND\",\n  \"lieu\": \"Hall B\"\n}"
+        },
+        "url": "{{baseUrl}}/lost-found/objects/{{itemId}}"
+      }
+    },
+    {
+      "name": "Delete item",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "1"
+          }
+        ],
+        "url": "{{baseUrl}}/lost-found/objects/{{itemId}}"
+      }
+    },
+    {
+      "name": "Create claim",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('claimId', pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "2"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"C'est mon objet et je peux fournir une preuve.\"\n}"
+        },
+        "url": "{{baseUrl}}/lost-found/objects/{{itemId}}/claims"
+      }
+    },
+    {
+      "name": "Accept claim",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "1"
+          }
+        ],
+        "url": "{{baseUrl}}/lost-found/claims/{{claimId}}/accept"
+      }
+    },
+    {
+      "name": "Reject claim",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-User-Id",
+            "value": "1"
+          }
+        ],
+        "url": "{{baseUrl}}/lost-found/claims/{{claimId}}/reject"
+      }
+    }
+  ]
+}
